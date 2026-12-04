@@ -1,0 +1,32 @@
+{
+  "format": "MKBACKUP1 / AES-256-GCM",
+  "createdAt": "2026-12-04T05:00:40.787Z",
+  "sourceCommit": "c0ed0a01418499ce61aab18dfa1849830daac781",
+  "releaseTag": "backup-20261204t045614z",
+  "file": "my-kineshma-20261204T045614Z.tar.gz.enc",
+  "encryptedBytes": 1057228838,
+  "sha256": "55304c2c8aebac2b442a8dd22ad1fa375b04b324080189ef18c867268bc70516",
+  "archivedFiles": 21565,
+  "restoredTablesVerified": 21,
+  "archiveIntegrityVerified": true,
+  "databaseRestoreVerified": true,
+  "recoveryTool": "scripts/backup-crypto.mjs",
+  "keyIncluded": false,
+  "repository": "777Danek777/my-kineshma",
+  "releaseUrl": "https://github.com/777Danek777/my-kineshma/releases/tag/backup-20261204t045614z",
+  "assets": [
+    {
+      "name": "my-kineshma-20261204T045614Z.tar.gz.enc",
+      "bytes": 1057228838,
+      "sha256": "55304c2c8aebac2b442a8dd22ad1fa375b04b324080189ef18c867268bc70516",
+      "url": "https://github.com/777Danek777/my-kineshma/releases/download/backup-20261204t045614z/my-kineshma-20261204T045614Z.tar.gz.enc"
+    },
+    {
+      "name": "backup-manifest.json",
+      "bytes": 554,
+      "sha256": "856c8955fb9baa326128b0992c2c043fc6d34f3b21431f338a67c0e9955e394c",
+      "url": "https://github.com/777Danek777/my-kineshma/releases/download/backup-20261204t045614z/backup-manifest.json"
+    }
+  ],
+  "remoteVerified": true
+}
