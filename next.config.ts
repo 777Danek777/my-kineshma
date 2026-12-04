@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: { "/*": ["./storage/**/*", "./.env*"] },
   outputFileTracingIncludes: { "/api/*": ["./scripts/media-probe-worker.mjs", "./node_modules/mediainfo.js/**/*"] },
   images: {
+    qualities: [75, 90],
     // Authenticated media must never enter Next.js's public image cache.
     localPatterns: [{ pathname: "/images/**", search: "" }],
   },

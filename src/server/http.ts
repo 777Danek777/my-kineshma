@@ -25,7 +25,7 @@ export function noStoreJson(data: unknown, status = 200) {
 
 export function assertSameOrigin(request: Request) {
   if (
-    request.headers.get("origin") !== serverConfig().origin ||
+    !serverConfig().trustedOrigins.includes(request.headers.get("origin") ?? "") ||
     request.headers.get("sec-fetch-site") === "cross-site"
   )
     throw new HttpError(

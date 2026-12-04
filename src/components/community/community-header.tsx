@@ -37,7 +37,7 @@ export function CommunityHeader({ categories, activeView, onView, query, onQuery
     if (event.key === "Escape" && searchOpen) { setSearchOpen(false); searchButton.current?.focus(); }
   }}>
     <div className="ch-masthead cm-container">
-      <Link href="/" className="brand-link" aria-label="Моя Кинешма — главная"><Brand /></Link>
+      <Link href="/" className="brand-link" title="На главную"><Brand /></Link>
       <span className="ch-location"><Icon name="pin" size={16} />Город на Волге</span>
       <div className="ch-actions">
         <ThemeToggle />

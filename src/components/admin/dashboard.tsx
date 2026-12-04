@@ -32,6 +32,7 @@ type Overview = {
 export function Dashboard() {
   const { data, loading, error, reload } = useAdminData<Overview>(
     "/api/admin/overview",
+    { refreshOnFocus: true, refreshInterval: 60_000 },
   );
   return (
     <>
@@ -61,6 +62,11 @@ export function Dashboard() {
       ) : (
         data && (
           <>
+            <div className="adm-review-queue" aria-label="Ожидают проверки">
+              <Link href="/admin/submissions"><span><AdminIcon name="edit" />Заявки жителей</span><strong>{data.stats.pendingSubmissions}</strong><small>Проверить входящие →</small></Link>
+              <Link href="/admin/comments"><span><AdminIcon name="posts" />Комментарии</span><strong>{data.comments.pending}</strong><small>Открыть модерацию →</small></Link>
+            </div>
+            <div className="adm-refresh-line"><span>Обновляется при возвращении в кабинет</span><button type="button" className="adm-inline-button" onClick={reload}>Обновить сейчас</button></div>
             <div className="adm-stats">
               {[
                 {
@@ -102,18 +108,6 @@ export function Dashboard() {
                 </Link>
               ))}
             </div>
-            <AdminNotice kind="info">
-              <strong>Заявки читателей на модерации: {data.stats.pendingSubmissions}.</strong>{" "}
-              <Link href="/admin/submissions" className="adm-text-link">
-                Открыть входящие →
-              </Link>
-            </AdminNotice>
-            <AdminNotice kind="info">
-              <strong>Комментарии на модерации: {data.comments.pending}.</strong>{" "}
-              <Link href="/admin/comments" className="adm-text-link">
-                Проверить комментарии →
-              </Link>
-            </AdminNotice>
             <div className="adm-dashboard-columns">
               <section className="adm-panel">
                 <div className="adm-panel-heading">

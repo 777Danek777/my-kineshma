@@ -1,5 +1,6 @@
 import "server-only";
 import path from "node:path";
+import { appOrigins } from "@/lib/app-origins";
 
 function required(name: string) {
   const value = process.env[name]?.trim();
@@ -25,6 +26,7 @@ export function serverConfig() {
     throw new Error("BETTER_AUTH_SECRET must be at least 32 characters");
   return {
     origin: origin.origin,
+    trustedOrigins: appOrigins(origin),
     secret,
     secureCookies: origin.protocol === "https:",
     databaseUrl: required("DATABASE_URL"),

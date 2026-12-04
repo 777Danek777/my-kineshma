@@ -54,7 +54,7 @@ export function errorMessage(error: unknown) {
     : "Что-то пошло не так. Попробуйте ещё раз.";
 }
 
-export function useAdminData<T>(path: string) {
+export function useAdminData<T>(path: string, { refreshOnFocus = false, refreshInterval = 0 }: { refreshOnFocus?: boolean; refreshInterval?: number } = {}) {
   const [state, setState] = useState<{
     data: T | null;
     error: string;
@@ -68,6 +68,27 @@ export function useAdminData<T>(path: string) {
   });
   const [revision, setRevision] = useState(0);
   const reload = useCallback(() => setRevision((value) => value + 1), []);
+  useEffect(() => {
+    if (!refreshOnFocus && !refreshInterval) return;
+    let lastRefresh = 0;
+    const refresh = () => {
+      if (document.visibilityState !== "visible" || Date.now() - lastRefresh < 2000) return;
+      lastRefresh = Date.now();
+      reload();
+    };
+    if (refreshOnFocus) {
+      window.addEventListener("focus", refresh);
+      document.addEventListener("visibilitychange", refresh);
+      window.addEventListener("online", refresh);
+    }
+    const timer = refreshInterval ? window.setInterval(refresh, refreshInterval) : undefined;
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [refreshOnFocus, refreshInterval, reload]);
   useEffect(() => {
     const controller = new AbortController();
     adminFetch<T>(path, { signal: controller.signal })

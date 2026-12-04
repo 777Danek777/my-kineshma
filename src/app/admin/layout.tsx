@@ -9,6 +9,9 @@ export const metadata: Metadata = {
     template: "%s — Кабинет редакции",
   },
   robots: { index: false, follow: false },
+  manifest: "/editor.webmanifest",
+  applicationName: "Моя Кинешма · Редакция",
+  appleWebApp: { capable: true, title: "Редакция", statusBarStyle: "default" },
 };
 
 export default function AdminLayout({

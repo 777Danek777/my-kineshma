@@ -1,5 +1,7 @@
 "use client";
 
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemeSelect } from "@/components/ui/theme-select";
@@ -32,12 +34,7 @@ function SettingsForm({ initial, reload }: { initial: SettingsData; reload: () =
   const [success, setSuccess] = useState("");
   const [conflict, setConflict] = useState(false);
   const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty || pending);
   function change<K extends keyof Settings>(key: K, value: Settings[K]) { setSettings(current => ({ ...current, [key]: value })); setSuccess(""); setError(""); }
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (pending) return;

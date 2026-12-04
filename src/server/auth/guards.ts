@@ -6,6 +6,8 @@ import { auth } from "./auth";
 export async function getAdminSession(requestHeaders?: Headers) {
   const session = await auth.api.getSession({
     headers: requestHeaders ?? (await headers()),
+    // Renew through /api/auth/get-session so the browser receives Set-Cookie.
+    query: { disableRefresh: true },
   });
   if (!session || session.user.role !== "admin") return null;
   return {

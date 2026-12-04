@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/brand";
@@ -8,6 +7,11 @@ import { Icon } from "@/components/ui/icon";
 import { ThemeSelect } from "@/components/ui/theme-select";
 import { CommunityHeader } from "@/components/community/community-header";
 import { CategoryCarousel } from "@/components/community/category-carousel";
+import { CityCover } from "@/components/community/city-cover";
+import { CityPhoto } from "@/components/community/city-photo";
+import { defaultAppearance, sidebarPhotoForPeriod, type SiteAppearance } from "@/lib/site-appearance";
+import type { DayPeriod } from "@/lib/city-time";
+import { useCityPeriod } from "@/components/community/use-city-period";
 import { CommunitySidebar } from "@/components/community/community-sidebar";
 import type { FeedView } from "@/components/community/feed-navigation";
 import { CommunityFooter } from "@/components/community/community-footer";
@@ -148,6 +152,8 @@ export function HomePage({
   initialCategory,
   initialQuery = "",
   initialView = "all",
+  appearance = defaultAppearance,
+  initialPeriod = "day",
 }: {
   articles: HomeArticle[];
   categories: string[];
@@ -156,6 +162,8 @@ export function HomePage({
   initialCategory?: string;
   initialQuery?: string;
   initialView?: FeedView;
+  appearance?: SiteAppearance;
+  initialPeriod?: DayPeriod;
 }) {
   const [category, setCategory] = useState<string | null>(
     initialView === "events" && categoryNames.includes("Афиша") ? "Афиша" : initialCategory && categoryNames.includes(initialCategory)
@@ -175,6 +183,8 @@ export function HomePage({
     return found ? { kind: "article", article: found } : null;
   });
   const feedRef = useRef<HTMLElement>(null);
+  const period = useCityPeriod(initialPeriod);
+  const sidebarPhoto = sidebarPhotoForPeriod(appearance, period);
   const normalized = query
     .trim()
     .toLocaleLowerCase("ru-RU")
@@ -276,31 +286,7 @@ export function HomePage({
         onSearch={scrollToFeed}
       />
       <main className="cm-container cm-main">
-        <section className="cm-city-banner" aria-labelledby="community-title">
-          <Image
-            src="/images/city-panorama.jpg"
-            alt="Кинешма: берег Волги и исторический центр"
-            fill
-            sizes="(max-width: 1320px) 100vw, 1240px"
-            preload
-          />
-          <div className="cm-banner-shade" />
-          <RiverLines className="cm-banner-river" />
-          <div className="cm-banner-copy">
-            <span className="cm-eyebrow">
-              МОЯ КИНЕШМА · ГОРОД. ЛЮДИ. СОБЫТИЯ.
-            </span>
-            <h1 id="community-title">
-              Город рядом.<br /><span>Люди — ещё ближе.</span>
-            </h1>
-            <p>Ваши истории, фотографии и разговоры о Кинешме.</p>
-          </div>
-          <div className="cm-banner-caption"><span className="cm-banner-dot" />Своя точка на карте Волги</div>
-          <span className="cm-banner-place">
-            <Icon name="pin" size={16} />
-            На берегу Волги
-          </span>
-        </section>
+        <CityCover key={`${appearance.version}:${period}`} appearance={appearance} period={period} />
 
         <div className="cm-columns">
           <section
@@ -420,11 +406,6 @@ export function HomePage({
                     Предложить публикацию
                   </Link>
                 )}
-                {!sourceArticles.length && (
-                  <Link className="cm-empty-demo" href="/demo">
-                    Посмотреть примеры оформления
-                  </Link>
-                )}
               </div>
             )}
             {articles.length > visible && (
@@ -447,25 +428,31 @@ export function HomePage({
 
           <CommunitySidebar>
             <section className="cm-vk-card cm-glass">
-              <div className="cm-sidebar-icon">
-                <Icon name="vk" size={28} />
+              {sidebarPhoto && <div className="cm-vk-photo">
+                <CityPhoto photo={sidebarPhoto} sizes="(max-width: 520px) 100vw, (max-width: 850px) 480px, 292px" />
+                <span><Icon name="pin" size={12} /> Место, где мы дома</span>
+              </div>}
+              <div className="cm-vk-content">
+                <div className="cm-sidebar-icon">
+                  <Icon name="vk" size={28} />
+                </div>
+                <span className="cm-eyebrow">СВОИ ЛЮДИ НА СВЯЗИ</span>
+                <h2>
+                  Встречаемся{" "}
+                  <br />
+                  ВКонтакте
+                </h2>
+                <p>Истории, фотографии и разговоры о нашем городе.</p>
+                <a
+                  className="button button-primary"
+                  href={communityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Перейти в сообщество
+                </a>
+                <RiverLines className="cm-vk-river" />
               </div>
-              <span className="cm-eyebrow">СВОИ ЛЮДИ НА СВЯЗИ</span>
-              <h2>
-                Встречаемся{" "}
-                <br />
-                ВКонтакте
-              </h2>
-              <p>Истории, фотографии и разговоры о нашем городе.</p>
-              <a
-                className="button button-primary"
-                href={communityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Перейти в сообщество
-              </a>
-              <RiverLines className="cm-vk-river" />
             </section>
             <section className="cm-topics cm-glass">
               <div className="cm-panel-title">
@@ -545,19 +532,19 @@ export function HomePage({
                 О сообществе
               </button>
               <a
-                href="/image-credits.txt"
+                href="/photo-credits"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Авторы фотографий
               </a>
               <span>Моя Кинешма · Город. Люди. События.</span>
+              {appearance.photos.filter(photo => !photo.builtin && photo.credit).map(photo => <span key={photo.id}>Фото: {photo.creditUrl ? <a href={photo.creditUrl} target="_blank" rel="noopener noreferrer">{photo.credit}</a> : photo.credit}</span>)}
             </div>
           </CommunitySidebar>
         </div>
       </main>
       <CommunityFooter
-        demo={demo}
         onAbout={() => setModal({ kind: "about" })}
       />
       <CommunityDialog content={modal} onClose={() => setModal(null)} />

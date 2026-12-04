@@ -91,7 +91,7 @@ export function PhotoGallery({
             className="sp-photo"
             key={`${sourceOf(image)}-${index}`}
             onClick={(event) => openGallery(index, event.currentTarget)}
-            aria-label={`Открыть фотографию ${index + 1} из ${count}: ${title}`}
+            aria-label={`${index === 0 && count > 1 ? `${count} фото. ` : ""}${count > 6 && index === 5 ? `+${count - 6}фото. ` : ""}Открыть фотографию ${index + 1} из ${count}: ${title}`}
           >
             <Image
               src={sourceOf(image)}

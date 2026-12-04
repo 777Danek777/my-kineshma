@@ -10,7 +10,7 @@ export const auth = betterAuth({
   baseURL: config.origin,
   basePath: "/api/auth",
   secret: config.secret,
-  trustedOrigins: [config.origin],
+  trustedOrigins: config.trustedOrigins,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
     transaction: true,
@@ -42,8 +42,8 @@ export const auth = betterAuth({
     },
   },
   session: {
-    expiresIn: 60 * 60 * 8,
-    updateAge: 60 * 30,
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
     cookieCache: { enabled: false },
   },
   rateLimit: {

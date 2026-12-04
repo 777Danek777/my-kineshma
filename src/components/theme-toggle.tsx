@@ -22,7 +22,7 @@ function applyTheme(theme: Theme) {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
-    meta.content = theme === "dark" ? "#191b1f" : "#eef2f5";
+    meta.content = theme === "dark" ? "#191b1e" : "#f7fafc";
   });
   window.dispatchEvent(new Event(changeEvent));
 }

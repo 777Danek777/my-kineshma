@@ -19,11 +19,11 @@ function bootstrap(saved: string | null, blocked = false, systemDark = false) {
 }
 
 test("first visit is dark even with a light system preference", () => {
-  assert.deepEqual(bootstrap(null), { theme: "dark", scheme: "dark", color: "#191b1f" });
+  assert.deepEqual(bootstrap(null), { theme: "dark", scheme: "dark", color: "#191b1e" });
   assert.equal(bootstrap(null, false, true).theme, "dark");
 });
 test("explicit saved light and dark preferences are preserved", () => {
-  assert.deepEqual(bootstrap("light", false, true), { theme: "light", scheme: "light", color: "#eef2f5" });
+  assert.deepEqual(bootstrap("light", false, true), { theme: "light", scheme: "light", color: "#f7fafc" });
   assert.equal(bootstrap("dark").theme, "dark");
 });
 test("invalid values and unavailable storage fall back to dark", () => {

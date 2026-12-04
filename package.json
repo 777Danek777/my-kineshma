@@ -5,11 +5,16 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "prisma generate && next build",
+    "brand:generate": "tsx scripts/generate-brand-assets.ts",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "db:stop": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/postgres-stop.ps1",
     "test:admin": "tsx scripts/test-admin.ts",
+    "test:editor": "node --import tsx scripts/test-editor.mjs",
+    "test:site-flows": "node --import tsx scripts/test-site-flows.mjs",
+    "test:interface": "node --import tsx scripts/audit-interface.mjs",
+    "test:app-origins": "tsx --test scripts/test-app-origins.ts",
     "db:seed": "prisma db seed",
     "admin:create": "tsx scripts/create-admin.ts",
     "admin:reset": "tsx scripts/reset-admin.ts",
@@ -21,7 +26,11 @@
     "test:social": "tsx scripts/test-social.ts",
     "test:composer": "tsx scripts/test-composer.ts",
     "test:display-name": "tsx --test scripts/test-display-name.ts",
-    "test:theme": "tsx --test scripts/test-theme.ts"
+    "test:theme": "tsx --test scripts/test-theme.ts",
+    "test:appearance": "tsx scripts/test-appearance.ts",
+    "test:cover": "node scripts/test-cover.mjs",
+    "test:city-time": "tsx --test scripts/test-city-time.ts",
+    "test:day-cycle": "node scripts/test-day-cycle.mjs"
   },
   "engines": {
     "node": ">=24.0.0 <25"

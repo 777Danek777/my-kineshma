@@ -329,7 +329,73 @@ async function main() {
     await page.arrayBuffer();
   });
 
+  await test("local hostname alias supports sign-in and authenticated same-origin requests", async () => {
+    const alias = new URL(base);
+    alias.hostname = base.hostname === "localhost" ? "127.0.0.1" : "localhost";
+    const response = await fetch(new URL("/api/auth/sign-in/email", alias), {
+      method: "POST",
+      headers: { Origin: alias.origin, "Content-Type": "application/json", "Sec-Fetch-Site": "same-origin" },
+      body: JSON.stringify({ email: admin.email, password }),
+    });
+    assert(response.status === 200, "Local alias sign-in failed.");
+    const cookie = cookieFrom(response);
+    await response.arrayBuffer();
+    const overview = await fetch(new URL("/api/admin/overview", alias), { headers: { Cookie: cookie } });
+    assert(overview.status === 200, "Alias session could not access administration.");
+    await overview.arrayBuffer();
+    const signedOut = await fetch(new URL("/api/auth/sign-out", alias), {
+      method: "POST",
+      headers: { Origin: alias.origin, Cookie: cookie, "Content-Type": "application/json", "Sec-Fetch-Site": "same-origin" },
+      body: "{}",
+    });
+    assert(signedOut.status === 200, "Alias sign-out was rejected.");
+    await signedOut.arrayBuffer();
+    const wrongPort = new URL(alias);
+    wrongPort.port = String(Number(alias.port || 80) + 1);
+    await statusOnly("POST", "/api/auth/sign-in/email", 403, {
+      json: { email: admin.email, password }, origin: wrongPort.origin,
+    });
+    await statusOnly("POST", "/api/auth/sign-in/email", 403, {
+      json: { email: admin.email, password }, origin: alias.origin, headers: { "Sec-Fetch-Site": "cross-site" },
+    });
+  });
+
   let category: Category;
+  await test("remembered sessions last 30 days and renew both database expiry and cookie", async () => {
+    const response = await expect("POST", "/api/auth/sign-in/email", 200, {
+      json: { email: admin.email, password, rememberMe: true },
+    });
+    const cookie = cookieFrom(response);
+    assert(response.headers.getSetCookie().some(value => value.includes("session_token=") && /Max-Age=2592000/i.test(value)), "Remembered cookie must persist for 30 days.");
+    const { session } = await json<{ session: { id: string; expiresAt: string } }>(await expect("GET", "/api/auth/get-session", 200, { cookie }));
+    assert(new Date(session.expiresAt).getTime() - Date.now() > 29 * 86400_000, "Remembered server session is too short.");
+    const oldExpiry = new Date(Date.now() + 28 * 86400_000);
+    await scriptDb.session.update({ where: { id: session.id }, data: { expiresAt: oldExpiry } });
+    await statusOnly("GET", "/api/admin/overview", 200, { cookie });
+    const unchanged = await scriptDb.session.findUniqueOrThrow({ where: { id: session.id } });
+    assert(unchanged.expiresAt.getTime() === oldExpiry.getTime(), "Protected reads must not silently renew only the database expiry.");
+    const refresh = await expect("GET", "/api/auth/get-session", 200, { cookie });
+    assert(refresh.headers.getSetCookie().some(value => /Max-Age=2592000/i.test(value)), "Refresh must send the renewed cookie to the browser.");
+    const refreshed = await json<{ session: { expiresAt: string } }>(refresh);
+    assert(new Date(refreshed.session.expiresAt).getTime() - Date.now() > 29 * 86400_000, "Session was not renewed.");
+    await statusOnly("POST", "/api/auth/sign-out", 200, { cookie, json: {} });
+    await statusOnly("GET", "/api/admin/overview", 401, { cookie });
+  });
+
+  await test("without remembering, sign-in sets a session cookie and a one-day server expiry", async () => {
+    const response = await expect("POST", "/api/auth/sign-in/email", 200, {
+      json: { email: admin.email, password, rememberMe: false },
+    });
+    const cookie = cookieFrom(response);
+    const sessionHeader = response.headers.getSetCookie().find(value => value.includes("session_token="))!;
+    assert(!/Max-Age=|Expires=/i.test(sessionHeader), "Unremembered cookie must not persist for 30 days.");
+    const body = await json<{ token: string }>(response);
+    const session = await scriptDb.session.findUniqueOrThrow({ where: { token: body.token } });
+    const remaining = session.expiresAt.getTime() - Date.now();
+    assert(remaining > 23 * 3600_000 && remaining <= 86400_000, "Unremembered server session must last up to one day.");
+    await statusOnly("POST", "/api/auth/sign-out", 200, { cookie, json: {} });
+  });
+
   const categoryName = `INTEGRATION ${runId}`;
   categoryNames.add(categoryName);
   await test("administrator creates and renames categories", async () => {

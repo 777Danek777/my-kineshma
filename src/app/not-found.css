@@ -1,0 +1,13 @@
+.not-found-page { display:flex; flex-direction:column; min-height:100dvh; padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); background:radial-gradient(ellipse at 70% 20%,#efb78210,transparent 65%),var(--theme-bg); color:var(--theme-text); }
+.not-found-page header { width:100%; max-width:1100px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.not-found-page main { width:100%; max-width:580px; flex:1; margin:auto; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:60px 0; }
+.not-found-page .not-found-code { font-size:clamp(72px,15vw,120px); font-weight:800; letter-spacing:-.08em; color:var(--theme-accent); opacity:.65; line-height:1; margin-bottom:18px; }
+.not-found-page h1 { font-size:clamp(28px,5vw,44px); font-weight:750; letter-spacing:-.04em; line-height:1.2; }
+.not-found-page main > p:not(.not-found-code) { max-width:470px; margin:18px 0 28px; color:var(--theme-muted); font-size:1rem; line-height:1.8; }
+.not-found-page .not-found-home { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:13px 20px; border-radius:12px; color:#352a20; background:linear-gradient(115deg,#f3c58d,#e9aa70); font-size:.9rem; font-weight:700; }
+.not-found-page footer { color:var(--theme-muted); font-size:.75rem; text-align:center; }
+.not-found-page a:focus-visible { outline:2px solid var(--theme-accent); outline-offset:5px; }
+.not-found-page button { font:inherit; border:0; cursor:pointer; }
+.not-found-page button:focus-visible { outline:2px solid var(--theme-accent); outline-offset:5px; }
+.not-found-page .error-home-link { padding:18px 0; color:var(--theme-accent); font-size:.85rem; }
+@media(max-width:420px) { .not-found-page header .brand-wordmark { font-size:1rem; } .not-found-page header .brand-tagline { font-size:.43rem; } .not-found-page header .brand-mark { width:38px; height:38px; } .not-found-page .brand { gap:8px; } }

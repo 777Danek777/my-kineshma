@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { adminFetch, errorMessage } from "./api";
 import { AdminIcon, type IconName } from "./ui";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark } from "@/components/brand";
+import { InstallAppButton } from "@/components/install-app-button";
+import { SessionRefresh } from "./session-refresh";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin", label: "Обзор", icon: "dashboard" },
@@ -13,6 +16,7 @@ const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/submissions", label: "Входящие заявки", icon: "edit" },
   { href: "/admin/comments", label: "Комментарии", icon: "posts" },
   { href: "/admin/categories", label: "Категории", icon: "categories" },
+  { href: "/admin/appearance", label: "Оформление", icon: "image" },
   { href: "/admin/settings", label: "Настройки", icon: "dashboard" },
 ];
 
@@ -27,7 +31,39 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
+  const menu = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const panel = menu.current;
+    const trigger = menuButton.current;
+    const focusable = () => [...(panel?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]') ?? [])].filter(element => element.getClientRects().length > 0);
+    focusable()[0]?.focus({ preventScroll: true });
+    const handleKey = (event: KeyboardEvent) => {
+      // A native dialog inside the menu owns Escape and Tab while it is open.
+      if (panel?.querySelector("dialog[open]")) return;
+      if (event.key === "Escape") { event.preventDefault(); setMobileOpen(false); }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0], last = items.at(-1);
+      if (event.shiftKey && (document.activeElement === first || !panel?.contains(document.activeElement))) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !panel?.contains(document.activeElement))) { event.preventDefault(); first?.focus(); }
+    };
+    const breakpoint = window.matchMedia("(max-width: 760px)");
+    const resize = () => { if (!breakpoint.matches) setMobileOpen(false); };
+    document.addEventListener("keydown", handleKey);
+    breakpoint.addEventListener("change", resize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKey);
+      breakpoint.removeEventListener("change", resize);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [mobileOpen]);
   async function logout() {
+    if (!window.dispatchEvent(new Event("my-kineshma:before-admin-leave", { cancelable: true }))) return;
     setLoggingOut(true);
     setError("");
     try {
@@ -40,6 +76,8 @@ export function AdminShell({
   }
   const section = pathname.startsWith("/admin/categories")
     ? "Категории"
+    : pathname.startsWith("/admin/appearance")
+      ? "Оформление"
     : pathname.startsWith("/admin/settings")
       ? "Настройки"
     : pathname.startsWith("/admin/submissions")
@@ -51,18 +89,18 @@ export function AdminShell({
           : "Обзор";
   return (
     <div className="adm-root">
+      <SessionRefresh />
       <a className="adm-skip" href="#admin-content">
         Перейти к содержимому
       </a>
-      <aside className={`adm-sidebar${mobileOpen ? " adm-sidebar-open" : ""}`}>
+      <aside ref={menu} id="admin-navigation" className={`adm-sidebar${mobileOpen ? " adm-sidebar-open" : ""}`} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen || undefined} aria-label="Навигация редакции">
+        <button type="button" className="adm-mobile-menu-close" onClick={() => setMobileOpen(false)} aria-label="Закрыть меню редакции">×</button>
         <Link
           className="adm-brand"
           href="/admin"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="adm-brand-mark">
-            м<span>к</span>
-          </span>
+          <BrandMark className="adm-city-mark" size={44} />
           <span>
             моя кинешма
             <span className="adm-brand-caption">Кабинет редакции</span>
@@ -104,6 +142,7 @@ export function AdminShell({
           </Link>
         </div>
         <div className="adm-sidebar-bottom">
+          <InstallAppButton editor className="adm-install-link" />
           <Link href="/" className="adm-site-link">
             <AdminIcon name="external" size={18} />
             Открыть сайт
@@ -147,6 +186,8 @@ export function AdminShell({
             <button
               type="button"
               className="adm-menu-button"
+              ref={menuButton}
+              aria-controls="admin-navigation"
               aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -157,10 +198,7 @@ export function AdminShell({
               Редакция <span aria-hidden="true">/</span> <span>{section}</span>
             </span>
           </div>
-          <div className="adm-topbar-actions"><span className="adm-protected">
-            <AdminIcon name="lock" size={14} />
-            Защищённый кабинет
-          </span><ThemeToggle /></div>
+          <div className="adm-topbar-actions"><Link href="/" className="adm-return-site"><AdminIcon name="external" size={17} />На сайт</Link><ThemeToggle /></div>
         </header>
         <main id="admin-content" className="adm-main">
           {children}
@@ -169,6 +207,14 @@ export function AdminShell({
           Моя Кинешма <span>Кабинет редакции</span>
         </footer>
       </div>
+      <nav className="adm-mobile-tabs" aria-label="Быстрые разделы">
+        {[
+          { href: "/admin", label: "Обзор", icon: "dashboard" as const },
+          { href: "/admin/submissions", label: "Входящие", icon: "edit" as const },
+          { href: "/admin/posts", label: "Записи", icon: "posts" as const },
+          { href: "/", label: "На сайт", icon: "external" as const },
+        ].map(item => <Link key={item.href} href={item.href} aria-current={(item.href === "/admin" ? pathname === item.href : item.href !== "/" && pathname.startsWith(item.href)) ? "page" : undefined}><AdminIcon name={item.icon} size={20} /><span>{item.label}</span></Link>)}
+      </nav>
     </div>
   );
 }

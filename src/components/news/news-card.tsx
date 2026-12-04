@@ -73,7 +73,6 @@ export function ArticleLink({
       href={`/news/${encodeURIComponent(article.slug)}`}
       prefetch={false}
       className={className}
-      aria-label={`Читать: ${article.title}`}
     >
       {children}
     </Link>

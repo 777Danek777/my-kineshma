@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { AdminIcon, AdminNotice } from "./ui";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark } from "@/components/brand";
 
-export function LoginForm() {
+export function LoginForm({ loginUrl }: { loginUrl: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
+  const [showLoginLink, setShowLoginLink] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
+    setShowLoginLink(false);
     try {
       const response = await fetch("/api/auth/sign-in/email", {
         method: "POST",
@@ -22,14 +25,21 @@ export function LoginForm() {
         body: JSON.stringify({
           email: String(form.get("email")).trim(),
           password: form.get("password"),
-          rememberMe: false,
+          rememberMe: form.get("rememberMe") === "on",
         }),
       });
       if (!response.ok) {
+        setShowLoginLink(response.status === 403);
         setError(
           response.status === 429
             ? "Слишком много попыток входа. Подождите несколько минут и попробуйте снова."
-            : "Не удалось войти. Проверьте почту и пароль и попробуйте снова.",
+            : response.status === 403
+              ? "Вход с этого адреса недоступен. Откройте кабинет по основному адресу сайта."
+              : response.status >= 500
+                ? "Сервер временно недоступен. Попробуйте войти немного позже."
+                : response.status === 401 || response.status === 400
+                  ? "Не удалось войти. Проверьте почту и пароль и попробуйте снова."
+                  : "Не удалось выполнить вход. Обновите страницу и попробуйте снова.",
         );
         setBusy(false);
         return;
@@ -48,9 +58,7 @@ export function LoginForm() {
     <main className="adm-login">
       <div className="adm-login-theme"><ThemeToggle /></div>
       <div className="adm-login-brand">
-        <span className="adm-brand-mark">
-          м<span>к</span>
-        </span>
+        <BrandMark className="adm-city-mark" size={48} />
         <span>моя кинешма</span>
       </div>
       <div className="adm-login-card">
@@ -63,7 +71,12 @@ export function LoginForm() {
           Войдите, чтобы управлять публикациями сайта.
         </p>
         <form onSubmit={submit} className="adm-login-form">
-          {error && <AdminNotice>{error}</AdminNotice>}
+          {error && (
+            <AdminNotice>
+              {error}
+              {showLoginLink && <> <a href={loginUrl}>Открыть страницу входа</a></>}
+            </AdminNotice>
+          )}
           <label className="adm-field">
             Электронная почта
             <input
@@ -93,6 +106,10 @@ export function LoginForm() {
                 {visible ? "Скрыть" : "Показать"}
               </button>
             </span>
+          </label>
+          <label className="adm-remember">
+            <input type="checkbox" name="rememberMe" defaultChecked disabled={busy} />
+            <span>Запомнить на этом устройстве<small>30 дней без повторного входа. Для вашего телефона или компьютера.</small></span>
           </label>
           <button
             type="submit"

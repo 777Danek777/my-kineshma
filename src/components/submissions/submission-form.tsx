@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import { normalizeDisplayName, validateDisplayName } from "@/lib/display-name";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 
 type Attachment = { file: File; preview: string };
 type Field = "title" | "content" | "photos" | "video" | "displayName" | "contact";
@@ -71,12 +72,9 @@ export function SubmissionForm() {
     };
   }, [requestToken]);
   useEffect(() => { if (success) successRef.current?.focus(); }, [success]);
-  useEffect(() => {
-    if (!pending) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [pending]);
+  useUnsavedChanges(!success && Boolean(pending || processing || title.trim() || content.trim() || contact.trim() || displayName.trim() || photos.length || video), {
+    message: pending ? "Публикация отправляется. Покинуть страницу?" : "Вы ещё не отправили публикацию. Уйти со страницы и потерять текст и вложения?",
+  });
 
   function refreshToken() {
     tokenRequest.current?.abort(); const controller = new AbortController(); tokenRequest.current = controller;

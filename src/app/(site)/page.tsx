@@ -1,5 +1,7 @@
 import { HomePage } from "@/components/home-page";
 import { getPublishedNews, getPublicCategories } from "@/server/news/public";
+import { getPublicAppearance } from "@/server/settings/appearance";
+import { getCityPeriodSnapshot } from "@/server/city-clock";
 
 export const dynamic = "force-dynamic";
 
@@ -9,15 +11,19 @@ export default async function Page({
   searchParams: Promise<{ category?: string; q?: string; view?: string }>;
 }) {
   const params = await searchParams;
-  const [articles, categories] = await Promise.all([
+  const [articles, categories, appearance] = await Promise.all([
     getPublishedNews(),
     getPublicCategories(),
+    getPublicAppearance(),
   ]);
+  const initialPeriod = await getCityPeriodSnapshot();
   return (
     <HomePage
       key={`${params.category ?? ""}:${params.q ?? ""}:${params.view ?? ""}`}
       articles={articles}
       categories={categories}
+      appearance={appearance}
+      initialPeriod={initialPeriod}
       demo={false}
       initialCategory={
         typeof params.category === "string" ? params.category : undefined

@@ -1,5 +1,7 @@
 "use client";
 
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -58,31 +60,7 @@ function SubmissionEditor({ initialSubmission, categories, reload }: { initialSu
   const approved = submission.status === "APPROVED";
   const disabled = pending !== null || approved;
 
-  useEffect(() => {
-    if (!dirty && !pending) return;
-    function beforeUnload(event: BeforeUnloadEvent) {
-      if (allowLeave.current) return;
-      event.preventDefault();
-      event.returnValue = "";
-    }
-    function beforeNavigate(event: MouseEvent) {
-      if (allowLeave.current || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const anchor = event.target instanceof Element ? event.target.closest("a") : null;
-      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
-      const url = new URL(anchor.href, window.location.href);
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-      if (!window.confirm(pending ? "Действие ещё выполняется. Уйти со страницы?" : "Есть несохранённые изменения. Уйти со страницы и потерять их?")) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    }
-    window.addEventListener("beforeunload", beforeUnload);
-    document.addEventListener("click", beforeNavigate, true);
-    return () => {
-      window.removeEventListener("beforeunload", beforeUnload);
-      document.removeEventListener("click", beforeNavigate, true);
-    };
-  }, [dirty, pending]);
+  useUnsavedChanges(dirty || pending !== null, { allowLeave });
 
   function updateField<K extends keyof EditorFields>(key: K, value: EditorFields[K]) {
     setFields((current) => ({ ...current, [key]: value }));

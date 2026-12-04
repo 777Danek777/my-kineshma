@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { BrandMark } from "@/components/brand";
 import {
   sourceLabels,
   type HomeArticle,
@@ -47,31 +48,7 @@ function publicationTime(value?: string) {
 }
 
 function CommunityAvatar() {
-  return (
-    <svg
-      className="sp-avatar"
-      width="42"
-      height="42"
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect width="48" height="48" rx="14" fill="#3068d9" />
-      <path
-        d="M11 29V15l7 8 6-8v14M28 15v14m0-7 9-7m-9 7 9 7"
-        stroke="white"
-        strokeWidth="2.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11 35c4-3 7 3 11 0s7 3 15 0"
-        stroke="#BDD3FF"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <BrandMark className="sp-avatar" size={42} />;
 }
 
 function PostLink({

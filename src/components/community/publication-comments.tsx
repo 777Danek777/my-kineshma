@@ -242,7 +242,7 @@ export function PublicationComments({ slug, compact = false }: { slug: string; c
   const showAll = () => { setExpanded(true); setPage(1); setLoading(true); };
   const changePage = (next: number) => { setPage(next); setLoading(true); };
 
-  return <section ref={sectionRef} id={compact ? `comments-${slug}` : "comments"} className={`sc-comments${compact ? " sc-comments--compact" : ""}`} aria-labelledby={headingId}>
+  return <section ref={sectionRef} id={compact ? `comments-${slug}` : "comments"} className={`sc-comments${compact ? " sc-comments--compact" : ""}`} aria-labelledby={compact ? undefined : headingId}>
     <div className="sc-heading"><h2 id={headingId}>Комментарии{result && <span className="sc-total">{result.total.toLocaleString("ru-RU")}</span>}</h2><button type="button" className="sc-refresh" disabled={loading} onClick={refresh} aria-label="Обновить комментарии">Обновить</button></div>
     <div className="sc-comment-feed" aria-busy={loading}>
       {loading && !result && <p className="sc-list-status" role="status">Загружаем комментарии…</p>}

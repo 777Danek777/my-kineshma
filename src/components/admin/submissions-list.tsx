@@ -21,7 +21,7 @@ export function SubmissionsList({ initialStatus = "PENDING" }: { initialStatus?:
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const result = useAdminData<SubmissionsResult>(`/api/admin/submissions?${new URLSearchParams({ status, q: query, page: String(page) })}`);
+  const result = useAdminData<SubmissionsResult>(`/api/admin/submissions?${new URLSearchParams({ status, q: query, page: String(page) })}`, { refreshOnFocus: true, refreshInterval: 60_000 });
 
   function resetFilters() {
     setStatus("ALL");

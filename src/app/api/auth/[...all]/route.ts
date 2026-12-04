@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       throw new HttpError(415, "Некорректный формат запроса.");
     const bytes = await readLimitedBody(request, 8192);
-    let body: { email?: unknown; password?: unknown };
+    let body: { email?: unknown; password?: unknown; rememberMe?: unknown };
     try {
       body = JSON.parse(new TextDecoder().decode(bytes));
     } catch {
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         8,
         900,
       );
-      body.email = email;
+      body = { email, password: body.password, rememberMe: body.rememberMe === true };
     }
     const normalized = new Request(request.url, {
       method: "POST",

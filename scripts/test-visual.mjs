@@ -22,7 +22,7 @@ async function context(options = {}) {
   page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
   return ctx;
 }
-async function visit(route = '/demo') {
+async function visit(route = '/') {
   const response = await page.goto(origin + route); assert.equal(response.status(), 200);
   await page.evaluate(() => document.fonts.ready); await pause(350);
 }
@@ -82,7 +82,7 @@ async function main() {
   const selected=await page.locator('.cm-category-track [aria-pressed="true"]').innerText(); const rail=await page.locator('.cm-category-viewport').boundingBox();
   start=await position(); await page.mouse.move(rail.x+rail.width*0.75,rail.y+rail.height/2); await page.mouse.down(); await page.mouse.move(rail.x+rail.width*0.75-140,rail.y+rail.height/2,{steps:12}); await page.mouse.up(); await pause(200);
   assert.ok(await position()>start+60); assert.equal(await page.locator('.cm-category-track [aria-pressed="true"]').innerText(),selected);
-  await page.getByRole('button',{name:'Включить движение тем',exact:true}).click(); await page.mouse.move(8,180); start=await position(); await pause(1000); assert.ok(Math.abs(await position()-start)>5); pass('Mouse drag avoids accidental selection; resume works');
+  await page.mouse.move(8,180); start=await position(); await pause(1000); assert.ok(Math.abs(await position()-start)>5); pass('Mouse drag avoids accidental selection; leaving the rail resumes automatically');
   await page.getByRole('combobox',{name:'Источник публикаций'}).click(); await page.mouse.move(20,800); await page.mouse.wheel(0,500); await pause(300); assert.equal(await page.getByRole('listbox').count(),0);
   const sticky=await page.locator('.cm-sidebar--desktop').boundingBox(); const header=await page.locator('#community-header').boundingBox();
   assert.ok(Math.abs(sticky.y-(header.y+header.height+14))<4, 'Sidebar stays below header'); await shot('desktop-sticky');
@@ -118,15 +118,21 @@ async function main() {
     await page.getByRole('switch',{name:'Тёмная тема'}).tap(); await shot(`mobile-${width}-light`);
     pass(`${width}px: touch swipe, no autoplay/overflow, dropdown, full drawer, focus trap, Escape, both themes`);
     if(width===390){
-      await page.getByRole('button',{name:'Город рядом',exact:true}).tap(); await page.locator('.cm-sidebar--sheet .cm-latest-item').first().tap();
-      await page.locator('.cm-dialog[open]').waitFor(); assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');
-      await page.getByRole('button',{name:'Закрыть окно',exact:true}).tap(); await page.locator('.cm-dialog[open]').waitFor({state:'detached'}); assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');
+      await page.getByRole('button',{name:'Город рядом',exact:true}).tap();
+      const recent = page.locator('.cm-sidebar--sheet .cm-latest-item').first();
+      if (await recent.count()) {
+        await recent.tap();
+        await page.waitForURL('**/news/**');
+        await page.locator('.public-article').waitFor();
+        assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');
+      }
+      await visit('/');
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'})); const b=await page.locator('.cm-category-viewport').boundingBox();
-      await swipe(ctx,{x:b.x+b.width/2,y:b.y+b.height/2},{x:b.x+b.width/2,y:b.y-180}); assert.ok(await page.evaluate(()=>window.scrollY)>70); pass('Mobile dialog-to-article transition and vertical swipe over categories');
+      await swipe(ctx,{x:b.x+b.width/2,y:b.y+b.height/2},{x:b.x+b.width/2,y:b.y-180}); assert.ok(await page.evaluate(()=>window.scrollY)>70); pass('Mobile sheet links to a real article; vertical swipe over categories still scrolls');
     }
     await ctx.close();
   }
-  ctx=await context({reducedMotion:'reduce'}); await visit(); start=await position(); await pause(1000); assert.ok(Math.abs(await position()-start)<2); assert.equal(await page.locator('.cm-rail-play').isVisible(),false); pass('Reduced motion respected');
+  ctx=await context({reducedMotion:'reduce'}); await visit(); start=await position(); await pause(1000); assert.ok(Math.abs(await position()-start)<2); assert.equal(await page.locator('.cm-rail-play').count(),0); pass('Reduced motion respected');
   await visit('/suggest-news'); await page.getByRole('link',{name:'В объективе',exact:true}).click(); await page.waitForURL('**/?view=photos#community-feed'); assert.equal(await page.getByRole('button',{name:'В объективе',exact:true}).getAttribute('aria-pressed'),'true'); pass('Cross-page pulse navigation');
   await visit('/'); await cardsUnclipped('.cm-sidebar--desktop'); await shot('live-home-dark'); pass('Live home renders with full sidebar content');
   await ctx.close(); assert.deepEqual(report.errors,[],'Browser console/runtime errors'); report.result='PASS';

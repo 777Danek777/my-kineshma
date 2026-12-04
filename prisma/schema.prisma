@@ -162,6 +162,25 @@ model MediaAsset {
   submissions  SubmissionImage[]
 }
 
+// Appearance uploads are separate from private publication/submission media.
+model AppearanceImage {
+  id        String   @id @default(uuid())
+  filename  String   @unique
+  width     Int
+  height    Int
+  byteSize  Int
+  createdAt DateTime @default(now())
+}
+
+model SiteAppearance {
+  id             String   @id @default("main")
+  photos         Json?
+  sidebarPhotoId String   @default("gazebo")
+  interval       Int      @default(8)
+  version        Int      @default(1)
+  updatedAt      DateTime @updatedAt
+}
+
 enum MediaKind {
   IMAGE
   VIDEO
